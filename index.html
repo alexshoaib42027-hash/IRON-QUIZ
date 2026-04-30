@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Iron Quiz — Game of Thrones</title>
+    <meta name="description" content="Test your knowledge of Westeros with The Iron Quiz.">
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#c8a84e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Iron Quiz">
+    <link rel="apple-touch-icon" href="icon-512.png">
+    <link rel="icon" href="icon-512.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <canvas id="particles"></canvas>
+    <div class="vignette"></div>
+
+    <!-- ===== SVG SYMBOL DEFS ===== -->
+    <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <!-- Wolf (Stark) -->
+            <symbol id="ico-wolf" viewBox="0 0 64 64"><path d="M32 4c-2 4-8 8-12 14-3 5-4 10-2 15 1 3 3 6 6 8l-6 10-2 5h8l4-8 2 8h8l2-8 4 8h8l-2-5-6-10c3-2 5-5 6-8 2-5 1-10-2-15C44 12 38 8 36 4l-2-2-2 2z" fill="currentColor"/></symbol>
+            <!-- Lion (Lannister) -->
+            <symbol id="ico-lion" viewBox="0 0 64 64"><path d="M32 6c-4 0-8 3-10 6-1 2-1 5 0 7l-6 4-4 6 4 2 4-3c0 4 2 8 5 10l-4 8-3 6h6l4-7 1 7h6l1-7 4 7h6l-3-6-4-8c3-2 5-6 5-10l4 3 4-2-4-6-6-4c1-2 1-5 0-7C40 9 36 6 32 6zm-4 12a2 2 0 110 4 2 2 0 010-4zm8 0a2 2 0 110 4 2 2 0 010-4z" fill="currentColor"/></symbol>
+            <!-- Dragon (Targaryen) -->
+            <symbol id="ico-dragon" viewBox="0 0 64 64"><path d="M20 8l-4 10 6 2-2 8 8-4 4 8 4-8 8 4-2-8 6-2-4-10-6 4-4-6-4 6-6-4zm12 28c-6 0-12 4-14 10l-2 6h32l-2-6c-2-6-8-10-14-10z" fill="currentColor"/></symbol>
+            <!-- Stag (Baratheon) -->
+            <symbol id="ico-stag" viewBox="0 0 64 64"><path d="M32 4l-6 12-8-4 4 10-6 4 8 2v6l-8 6-4 8h6l6-6 4 10h8l4-10 6 6h6l-4-8-8-6v-6l8-2-6-4 4-10-8 4-6-12z" fill="currentColor"/></symbol>
+            <!-- Sword -->
+            <symbol id="ico-sword" viewBox="0 0 24 24"><path d="M5 20l3-3m0 0l10-10 2-5-5 2L5 14l3 3zm4-1l2 2m-5-5l2 2" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></symbol>
+            <!-- Shield -->
+            <symbol id="ico-shield" viewBox="0 0 24 24"><path d="M12 3L4 7v5c0 5.5 3.4 10.3 8 12 4.6-1.7 8-6.5 8-12V7l-8-4z" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+            <!-- Crown -->
+            <symbol id="ico-crown" viewBox="0 0 24 24"><path d="M3 18h18v2H3v-2zm1-2l2-8 4 4 2-6 2 6 4-4 2 8H4z" fill="currentColor"/></symbol>
+            <!-- Scroll -->
+            <symbol id="ico-scroll" viewBox="0 0 24 24"><path d="M19 3H7a2 2 0 00-2 2v2H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2v-2h1a2 2 0 002-2V5a2 2 0 00-2-2zm-3 16H4V9h1v6a2 2 0 002 2h9v2zm3-4H7V5h12v10z" fill="currentColor"/></symbol>
+            <!-- Castle -->
+            <symbol id="ico-castle" viewBox="0 0 24 24"><path d="M1 21h22M3 21V9l2-2V3h2v4l2-2V3h2v2l2-2V3h2v2l2 2V3h2v4l2 2v12M7 21v-4h4v4m2-8a2 2 0 114 0" fill="none" stroke="currentColor" stroke-width="1.2"/></symbol>
+            <!-- Flame -->
+            <symbol id="ico-flame" viewBox="0 0 24 24"><path d="M12 2c-4 6-7 9-7 14a7 7 0 1014 0c0-5-3-8-7-14z" fill="currentColor" opacity=".85"/><path d="M12 9c-2 3-3.5 5-3.5 8a3.5 3.5 0 107 0c0-3-1.5-5-3.5-8z" fill="currentColor" opacity=".5"/></symbol>
+            <!-- Ornament corners -->
+            <symbol id="ico-corner" viewBox="0 0 40 40"><path d="M0 40V20Q0 0 20 0h20" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M0 40V28Q0 8 20 8h12" fill="none" stroke="currentColor" stroke-width="0.8" opacity=".4"/><circle cx="20" cy="0" r="2" fill="currentColor" opacity=".6"/></symbol>
+        </defs>
+    </svg>
+
+    <!-- ===== SPLASH ===== -->
+    <div class="screen active" id="splashScreen">
+        <div class="splash">
+            <svg class="splash-icon" width="80" height="80"><use href="#ico-crown"/></svg>
+            <div class="splash-ring"></div>
+            <p class="splash-text">Summoning the Realm...</p>
+        </div>
+    </div>
+
+    <!-- ===== HOME ===== -->
+    <div class="screen" id="homeScreen">
+        <div class="home-container">
+            <div class="home-sigil">
+                <svg class="sigil-glow" width="80" height="80"><use href="#ico-crown"/></svg>
+            </div>
+            <h1 class="app-title">The Iron<br><span>Quiz</span></h1>
+            <p class="app-tagline">A Game of Thrones Trivia Experience</p>
+            <div class="ornament-line">
+                <svg width="20" height="20"><use href="#ico-sword"/></svg>
+                <div class="orn-line"></div>
+                <svg width="16" height="16"><use href="#ico-flame"/></svg>
+                <div class="orn-line"></div>
+                <svg width="20" height="20" style="transform:scaleX(-1)"><use href="#ico-sword"/></svg>
+            </div>
+            <nav class="home-nav">
+                <button class="nav-btn" onclick="showScreen('categoryScreen')">
+                    <svg class="nav-svg" width="28" height="28"><use href="#ico-castle"/></svg>
+                    <div><span class="nav-label">Play Quiz</span><span class="nav-sub">Choose your realm & difficulty</span></div>
+                    <span class="nav-arrow">›</span>
+                </button>
+                <button class="nav-btn" onclick="showScreen('leaderboardScreen')">
+                    <svg class="nav-svg" width="28" height="28"><use href="#ico-crown"/></svg>
+                    <div><span class="nav-label">Leaderboard</span><span class="nav-sub">Your greatest triumphs</span></div>
+                    <span class="nav-arrow">›</span>
+                </button>
+                <button class="nav-btn" onclick="showScreen('settingsScreen')">
+                    <svg class="nav-svg" width="28" height="28"><use href="#ico-shield"/></svg>
+                    <div><span class="nav-label">Settings</span><span class="nav-sub">Sound, timer & display</span></div>
+                    <span class="nav-arrow">›</span>
+                </button>
+            </nav>
+            <p class="home-motto">"When you play the game of thrones, you win or you die."</p>
+            <p class="home-credit">— Cersei Lannister</p>
+        </div>
+    </div>
+
+    <!-- ===== CATEGORY SELECT ===== -->
+    <div class="screen" id="categoryScreen">
+        <div class="panel">
+            <button class="back-btn" onclick="showScreen('homeScreen')">
+                <svg width="14" height="14"><use href="#ico-sword"/></svg> Back
+            </button>
+            <h2 class="panel-title">Choose Your Realm</h2>
+            <p class="panel-sub">Select a category to prove your knowledge</p>
+            <div class="category-grid" id="categoryGrid"></div>
+        </div>
+    </div>
+
+    <!-- ===== DIFFICULTY SELECT ===== -->
+    <div class="screen" id="difficultyScreen">
+        <div class="panel">
+            <button class="back-btn" onclick="showScreen('categoryScreen')">
+                <svg width="14" height="14"><use href="#ico-sword"/></svg> Back
+            </button>
+            <h2 class="panel-title" id="diffTitle">Select Difficulty</h2>
+            <p class="panel-sub">How bold are you?</p>
+            <div class="difficulty-cards">
+                <button class="diff-card easy" onclick="startGame('easy')">
+                    <svg class="diff-svg" width="32" height="32"><use href="#ico-shield"/></svg>
+                    <div><span class="diff-name">Squire</span><span class="diff-desc">20 seconds · Forgiving</span></div>
+                </button>
+                <button class="diff-card medium" onclick="startGame('medium')">
+                    <svg class="diff-svg" width="32" height="32"><use href="#ico-sword"/></svg>
+                    <div><span class="diff-name">Knight</span><span class="diff-desc">15 seconds · Balanced</span></div>
+                </button>
+                <button class="diff-card hard" onclick="startGame('hard')">
+                    <svg class="diff-svg" width="32" height="32"><use href="#ico-flame"/></svg>
+                    <div><span class="diff-name">Lord Commander</span><span class="diff-desc">10 seconds · Ruthless</span></div>
+                </button>
+                <button class="diff-card throne" onclick="startGame('all')">
+                    <svg class="diff-svg" width="32" height="32"><use href="#ico-crown"/></svg>
+                    <div><span class="diff-name">Iron Throne</span><span class="diff-desc">12 seconds · All difficulties mixed</span></div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== QUIZ ===== -->
+    <div class="screen" id="quizScreen">
+        <div class="quiz-box">
+            <div class="corner tl"><svg width="28" height="28"><use href="#ico-corner"/></svg></div>
+            <div class="corner tr"><svg width="28" height="28"><use href="#ico-corner"/></svg></div>
+            <div class="corner bl"><svg width="28" height="28"><use href="#ico-corner"/></svg></div>
+            <div class="corner br"><svg width="28" height="28"><use href="#ico-corner"/></svg></div>
+
+            <div class="quiz-top">
+                <div class="qt-left">
+                    <span class="q-counter" id="qCounter">1/10</span>
+                    <span class="streak-badge" id="streakBadge">
+                        <svg width="14" height="14"><use href="#ico-flame"/></svg> <span id="streakNum">0</span>
+                    </span>
+                </div>
+                <div class="qt-right">
+                    <span class="score-live" id="scoreLive">0</span>
+                    <div class="timer-ring" id="timerRing">
+                        <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="t-bg"/><circle cx="20" cy="20" r="17" class="t-fg" id="timerCircle"/></svg>
+                        <span class="t-num" id="timerNum">15</span>
+                    </div>
+                </div>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+            <div class="q-header">
+                <span class="diff-tag" id="diffTag">Easy</span>
+                <span class="cat-tag" id="catTag">
+                    <svg width="12" height="12" id="catTagIcon"><use href="#ico-castle"/></svg>
+                    <span id="catTagText">Houses</span>
+                </span>
+            </div>
+
+            <div class="q-sigil" id="qSigil"></div>
+            <h2 class="q-text" id="qText"></h2>
+            <div class="opts" id="optsGrid"></div>
+            <div class="lore hidden" id="loreBox">
+                <svg class="lore-svg" width="22" height="22"><use href="#ico-scroll"/></svg>
+                <p id="loreText"></p>
+            </div>
+            <button class="btn-next hidden" id="btnNext" onclick="nextQ()">
+                Continue <svg width="14" height="14"><use href="#ico-sword"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== RESULTS ===== -->
+    <div class="screen" id="resultsScreen">
+        <div class="results-box">
+            <div class="res-sigil" id="resSigil"></div>
+            <h1 class="res-title" id="resTitle"></h1>
+            <p class="res-quote" id="resQuote"></p>
+            <div class="res-stats" id="resStats"></div>
+            <div class="res-bar-track"><div class="res-bar-fill" id="resBarFill"></div></div>
+            <div class="res-actions">
+                <button class="btn-gold" onclick="startGame(lastDifficulty)">
+                    <svg width="16" height="16"><use href="#ico-sword"/></svg> Play Again
+                </button>
+                <button class="btn-ghost" onclick="showScreen('categoryScreen')">Change Realm</button>
+                <button class="btn-ghost" onclick="showScreen('homeScreen')">Home</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== LEADERBOARD ===== -->
+    <div class="screen" id="leaderboardScreen">
+        <div class="panel">
+            <button class="back-btn" onclick="showScreen('homeScreen')">
+                <svg width="14" height="14"><use href="#ico-sword"/></svg> Back
+            </button>
+            <h2 class="panel-title">
+                <svg width="24" height="24" style="color:var(--gold)"><use href="#ico-crown"/></svg> Hall of Heroes
+            </h2>
+            <div class="lb-tabs" id="lbTabs"></div>
+            <div class="lb-list" id="lbList"></div>
+            <button class="btn-ghost small" style="margin-top:16px" onclick="if(confirm('Erase all scores?'))clearScores()">Clear All Scores</button>
+        </div>
+    </div>
+
+    <!-- ===== SETTINGS ===== -->
+    <div class="screen" id="settingsScreen">
+        <div class="panel">
+            <button class="back-btn" onclick="showScreen('homeScreen')">
+                <svg width="14" height="14"><use href="#ico-sword"/></svg> Back
+            </button>
+            <h2 class="panel-title">
+                <svg width="22" height="22" style="color:var(--gold)"><use href="#ico-shield"/></svg> Settings
+            </h2>
+            <div class="settings-list">
+                <div class="setting-row">
+                    <div><span class="setting-label">Sound Effects</span><span class="setting-desc">Battle sounds & feedback tones</span></div>
+                    <label class="toggle"><input type="checkbox" id="soundToggle" checked onchange="saveSetting('sound',this.checked)"><span class="slider"></span></label>
+                </div>
+                <div class="setting-row">
+                    <div><span class="setting-label">Haptic Feedback</span><span class="setting-desc">Vibration on mobile devices</span></div>
+                    <label class="toggle"><input type="checkbox" id="vibeToggle" checked onchange="saveSetting('vibe',this.checked)"><span class="slider"></span></label>
+                </div>
+                <div class="setting-row">
+                    <div><span class="setting-label">Lore Scrolls</span><span class="setting-desc">Show lore after each answer</span></div>
+                    <label class="toggle"><input type="checkbox" id="loreToggle" checked onchange="saveSetting('lore',this.checked)"><span class="slider"></span></label>
+                </div>
+                <div class="setting-row">
+                    <div><span class="setting-label">Ember Particles</span><span class="setting-desc">Floating background embers</span></div>
+                    <label class="toggle"><input type="checkbox" id="particleToggle" checked onchange="saveSetting('particles',this.checked)"><span class="slider"></span></label>
+                </div>
+            </div>
+            <div class="app-info">
+                <svg width="18" height="18" style="color:var(--gold);opacity:.5"><use href="#ico-crown"/></svg>
+                <p>The Iron Quiz v2.0</p>
+                <p>40 questions · 4 realms · ∞ glory</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/questions.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+    // Register Service Worker for PWA
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js')
+            .then(reg => console.log('SW registered:', reg.scope))
+            .catch(err => console.log('SW error:', err));
+    }
+    </script>
+</body>
+</html>

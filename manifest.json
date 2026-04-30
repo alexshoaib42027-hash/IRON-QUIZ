@@ -1,0 +1,20 @@
+{
+    "name": "The Iron Quiz",
+    "short_name": "Iron Quiz",
+    "description": "A Game of Thrones trivia experience — test your knowledge of the Seven Kingdoms.",
+    "start_url": "./index.html",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#08080f",
+    "theme_color": "#c8a84e",
+    "icons": [
+        {
+            "src": "icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ],
+    "categories": ["games", "entertainment"],
+    "lang": "en"
+}

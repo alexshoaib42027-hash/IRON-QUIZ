@@ -1,0 +1,1191 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Iron Quiz â€” Game of Thrones</title>
+    <meta name="description" content="Test your knowledge of Westeros with The Iron Quiz.">
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#c8a84e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Iron Quiz">
+    <link rel="apple-touch-icon" href="icon-512.png">
+    <link rel="icon" href="icon-512.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+/* =========================================
+   THE IRON QUIZ v2 â€” PREMIUM STYLESHEET
+   ========================================= */
+
+/* â”€â”€â”€ Reset & Tokens â”€â”€â”€ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+    --gold:#c8a84e;--gold-dim:#8b6914;--gold-light:#e0c870;
+    --gold-bg:rgba(200,168,78,0.06);--gold-border:rgba(200,168,78,0.15);
+    --red:#e94560;--green:#4caf80;--purple:#7b68ee;--orange:#ff6b35;
+    --bg:#08080f;--card:rgba(14,12,10,0.92);--card-light:rgba(22,20,16,0.9);
+    --text:#e0d6c8;--muted:#8a7e6e;--dim:rgba(90,82,69,0.5);
+    --radius:14px;--glow:0 0 30px rgba(200,168,78,0.15);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Crimson Text',Georgia,serif;background:var(--bg);min-height:100vh;overflow-x:hidden;color:var(--text)}
+
+/* â”€â”€â”€ Background â”€â”€â”€ */
+canvas#particles{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.vignette{position:fixed;inset:0;background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.75));z-index:1;pointer-events:none}
+.svg-defs{position:absolute;width:0;height:0;overflow:hidden}
+
+/* â”€â”€â”€ Screens â”€â”€â”€ */
+.screen{position:fixed;inset:0;display:flex;justify-content:center;align-items:center;z-index:10;padding:16px;opacity:0;pointer-events:none;transition:opacity .45s ease}
+.screen.active{opacity:1;pointer-events:all}
+
+/* â”€â”€â”€ Animations â”€â”€â”€ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes glow-pulse{0%,100%{filter:drop-shadow(0 0 8px rgba(200,168,78,.3))}50%{filter:drop-shadow(0 0 20px rgba(200,168,78,.6))}}
+@keyframes spin3d{0%{transform:rotateY(0)}100%{transform:rotateY(360deg)}}
+@keyframes ring{to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{background-position:200% 50%}100%{background-position:-200% 50%}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+@keyframes flashGreen{0%{box-shadow:inset 0 0 0 rgba(76,175,128,0)}50%{box-shadow:inset 0 0 40px rgba(76,175,128,.15)}100%{box-shadow:inset 0 0 0 rgba(76,175,128,0)}}
+@keyframes flashRed{0%{box-shadow:inset 0 0 0 rgba(233,69,96,0)}50%{box-shadow:inset 0 0 40px rgba(233,69,96,.12)}100%{box-shadow:inset 0 0 0 rgba(233,69,96,0)}}
+@keyframes correctBounce{0%{transform:scale(1)}50%{transform:scale(1.025)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes timerPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+
+/* â”€â”€â”€ Splash â”€â”€â”€ */
+.splash{text-align:center}
+.splash-icon{color:var(--gold);animation:spin3d 2.5s ease-in-out infinite;filter:drop-shadow(0 0 16px rgba(200,168,78,.5))}
+.splash-ring{width:50px;height:50px;border:2px solid transparent;border-top-color:var(--gold);border-right-color:rgba(200,168,78,.3);border-radius:50%;margin:16px auto;animation:ring .9s linear infinite}
+.splash-text{color:var(--muted);font-style:italic;font-size:.9rem}
+
+/* â”€â”€â”€ Ornaments â”€â”€â”€ */
+.ornament-line{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0;color:var(--gold)}
+.orn-line{width:60px;height:1px;background:linear-gradient(90deg,transparent,rgba(200,168,78,.35),transparent)}
+.divider{display:flex;align-items:center;justify-content:center;gap:14px;margin:16px 0;color:var(--gold)}
+
+/* â”€â”€â”€ Home â”€â”€â”€ */
+.home-container{text-align:center;animation:fadeUp .8s ease;max-width:460px;width:100%}
+.home-sigil{margin-bottom:8px}
+.sigil-glow{color:var(--gold);animation:float 3s ease-in-out infinite,glow-pulse 3s ease-in-out infinite}
+.app-title{font-family:'Cinzel Decorative',serif;font-size:clamp(2rem,5.5vw,3.8rem);font-weight:900;color:var(--gold);text-shadow:0 0 40px rgba(200,168,78,.3),0 2px 8px rgba(0,0,0,.8);line-height:1.05;margin:8px 0}
+.app-title span{display:block;font-family:'Cinzel',serif;font-size:.4em;letter-spacing:.5em;color:var(--gold-dim);margin-top:4px}
+.app-tagline{font-size:.95rem;color:var(--muted);font-style:italic;margin-bottom:4px}
+
+.home-nav{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+.nav-btn{display:flex;align-items:center;gap:14px;width:100%;background:var(--gold-bg);border:1px solid var(--gold-border);border-radius:var(--radius);padding:14px 18px;cursor:pointer;transition:all .3s;text-align:left;color:var(--text);position:relative;overflow:hidden}
+.nav-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(200,168,78,.04),transparent);background-size:200%;animation:shimmer 6s linear infinite;pointer-events:none}
+.nav-btn:hover{border-color:rgba(200,168,78,.4);transform:translateX(4px);box-shadow:var(--glow)}
+.nav-svg{color:var(--gold);flex-shrink:0;opacity:.8}
+.nav-label{font-family:'Cinzel',serif;font-size:.95rem;font-weight:700;display:block;color:var(--gold)}
+.nav-sub{font-size:.78rem;color:var(--muted);display:block}
+.nav-arrow{font-family:'Cinzel',serif;font-size:1.4rem;color:rgba(200,168,78,.3);margin-left:auto}
+
+.home-motto{margin-top:20px;font-style:italic;color:var(--dim);font-size:.85rem}
+.home-credit{color:rgba(200,168,78,.25);font-size:.75rem;font-family:'Cinzel',serif;margin-top:4px}
+
+/* â”€â”€â”€ Panel â”€â”€â”€ */
+.panel{background:var(--card);backdrop-filter:blur(20px);border:1px solid var(--gold-border);border-radius:20px;padding:28px;max-width:580px;width:100%;box-shadow:0 16px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(200,168,78,.06);animation:fadeUp .45s ease;max-height:88vh;overflow-y:auto}
+.panel-title{font-family:'Cinzel',serif;font-size:1.5rem;color:var(--gold);text-align:center;margin-bottom:4px;display:flex;align-items:center;justify-content:center;gap:8px}
+.panel-sub{text-align:center;color:var(--muted);font-style:italic;font-size:.85rem;margin-bottom:16px}
+.back-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.85rem;margin-bottom:14px;transition:all .2s;display:flex;align-items:center;gap:6px}
+.back-btn:hover{color:var(--gold)}
+.back-btn svg{color:var(--muted);transition:color .2s}
+.back-btn:hover svg{color:var(--gold)}
+
+/* â”€â”€â”€ Category Cards â”€â”€â”€ */
+.category-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat-card{background:var(--gold-bg);border:1px solid var(--gold-border);border-radius:var(--radius);padding:20px 14px;cursor:pointer;text-align:center;transition:all .3s;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--text);position:relative;overflow:hidden}
+.cat-card::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,var(--cat-color,rgba(200,168,78,.05)) 0%,transparent 60%);opacity:0;transition:opacity .4s;pointer-events:none}
+.cat-card:hover::before{opacity:1}
+.cat-card:hover{border-color:rgba(200,168,78,.4);transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.cat-svg{transition:transform .3s}
+.cat-card:hover .cat-svg{transform:scale(1.15)}
+.cat-label{font-family:'Cinzel',serif;font-weight:700;font-size:.9rem;color:var(--gold);position:relative}
+.cat-desc{font-size:.72rem;color:var(--muted);font-style:italic;position:relative}
+.cat-count{font-size:.65rem;color:rgba(200,168,78,.4);margin-top:2px;position:relative}
+.cat-all{grid-column:1/-1;background:rgba(200,168,78,.08)}
+
+/* â”€â”€â”€ Difficulty Cards â”€â”€â”€ */
+.difficulty-cards{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.diff-card{display:flex;align-items:center;gap:14px;background:var(--gold-bg);border:1px solid var(--gold-border);border-radius:var(--radius);padding:14px 18px;cursor:pointer;transition:all .3s;text-align:left;color:var(--text)}
+.diff-card:hover{border-color:rgba(200,168,78,.4);transform:translateX(4px);box-shadow:var(--glow)}
+.diff-svg{flex-shrink:0;transition:transform .3s}
+.diff-card:hover .diff-svg{transform:scale(1.15)}
+.diff-card.easy .diff-svg{color:var(--green)}
+.diff-card.medium .diff-svg{color:var(--gold)}
+.diff-card.hard .diff-svg{color:var(--red)}
+.diff-card.throne .diff-svg{color:var(--gold);animation:glow-pulse 2s ease-in-out infinite}
+.diff-name{font-family:'Cinzel',serif;font-weight:700;font-size:.95rem;color:var(--gold);display:block}
+.diff-desc{font-size:.78rem;color:var(--muted);display:block}
+
+/* â”€â”€â”€ Quiz Box â”€â”€â”€ */
+.quiz-box{background:var(--card);backdrop-filter:blur(20px);border:1px solid var(--gold-border);border-radius:20px;padding:26px;max-width:640px;width:100%;box-shadow:0 14px 55px rgba(0,0,0,.5),inset 0 1px 0 rgba(200,168,78,.08);animation:fadeUp .4s ease;position:relative;transition:box-shadow .4s}
+.quiz-box.flash-correct{animation:flashGreen .4s ease}
+.quiz-box.flash-wrong{animation:flashRed .4s ease}
+
+/* Corner ornaments */
+.corner{position:absolute;color:rgba(200,168,78,.2);pointer-events:none}
+.corner.tl{top:6px;left:6px}
+.corner.tr{top:6px;right:6px;transform:scaleX(-1)}
+.corner.bl{bottom:6px;left:6px;transform:scaleY(-1)}
+.corner.br{bottom:6px;right:6px;transform:scale(-1)}
+
+.quiz-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.qt-left,.qt-right{display:flex;align-items:center;gap:10px}
+.q-counter{font-family:'Cinzel',serif;font-size:.8rem;color:var(--muted)}
+
+.streak-badge{font-size:.85rem;background:rgba(255,120,20,.06);border:1px solid rgba(255,120,20,.15);padding:3px 10px;border-radius:16px;transition:all .3s;display:flex;align-items:center;gap:4px;color:var(--orange)}
+.streak-badge svg{color:var(--orange)}
+.streak-badge.hot{background:rgba(255,50,20,.18);border-color:rgba(255,50,20,.45);box-shadow:0 0 16px rgba(255,50,20,.2);animation:pop .5s ease}
+
+.score-live{font-family:'Cinzel',serif;font-size:.85rem;color:var(--gold)}
+
+/* Timer */
+.timer-ring{position:relative;width:40px;height:40px;transition:transform .3s}
+.timer-ring.pulse-warn{animation:timerPulse .5s ease infinite}
+.timer-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.t-bg{fill:none;stroke:rgba(200,168,78,.1);stroke-width:2.5}
+.t-fg{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:106.8;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear,stroke .3s}
+.t-fg.warn{stroke:var(--red)}
+.t-num{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Cinzel',serif;font-size:.72rem;color:var(--gold);transition:color .3s}
+.t-num.warn{color:var(--red)}
+
+/* Progress */
+.progress-track{width:100%;height:3px;background:rgba(200,168,78,.06);border-radius:3px;margin-bottom:14px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold-dim),var(--gold));border-radius:3px;transition:width .4s ease;box-shadow:0 0 6px rgba(200,168,78,.3)}
+
+/* Question header */
+.q-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.diff-tag{display:inline-flex;font-family:'Cinzel',serif;font-size:.6rem;text-transform:uppercase;letter-spacing:.12em;padding:2px 10px;border-radius:12px;border:1px solid}
+.diff-tag.easy{color:var(--green);border-color:rgba(76,175,128,.25);background:rgba(76,175,128,.06)}
+.diff-tag.medium{color:var(--gold);border-color:rgba(200,168,78,.25);background:rgba(200,168,78,.06)}
+.diff-tag.hard{color:var(--red);border-color:rgba(233,69,96,.25);background:rgba(233,69,96,.06)}
+
+.cat-tag{display:inline-flex;align-items:center;gap:4px;font-family:'Cinzel',serif;font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;padding:2px 10px;border-radius:12px;border:1px solid var(--gold-border);color:var(--muted);background:var(--gold-bg)}
+.cat-tag svg{color:var(--gold);opacity:.6}
+
+/* Question sigil */
+.q-sigil{text-align:center;margin-bottom:8px}
+.q-sigil-svg{color:var(--gold);opacity:.2;animation:float 4s ease-in-out infinite}
+
+.q-text{font-family:'Cinzel',serif;font-size:clamp(.95rem,2.2vw,1.25rem);font-weight:700;color:#f0e6d6;line-height:1.4;text-align:center;margin-bottom:18px}
+
+/* Options */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+.opt-card{position:relative;background:var(--gold-bg);border:1px solid var(--gold-border);border-radius:var(--radius);padding:13px 12px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:all .3s;overflow:hidden}
+.opt-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(200,168,78,.04),transparent);opacity:0;transition:opacity .3s;pointer-events:none}
+.opt-card:hover:not(.disabled){border-color:rgba(200,168,78,.4);transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.opt-card:hover:not(.disabled)::before{opacity:1}
+.opt-letter{flex-shrink:0;width:26px;height:26px;border-radius:6px;background:rgba(200,168,78,.08);border:1px solid rgba(200,168,78,.15);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-weight:700;font-size:.75rem;color:var(--gold);transition:all .3s}
+.opt-text{font-size:.88rem;color:#d0c4b4;transition:color .3s;position:relative;z-index:1}
+
+.opt-card.correct{border-color:var(--green);background:rgba(76,175,128,.1);box-shadow:0 0 20px rgba(76,175,128,.12);animation:correctBounce .4s ease}
+.opt-card.correct .opt-letter{background:var(--green);color:#fff;border-color:var(--green)}
+.opt-card.correct .opt-text{color:#fff}
+.opt-card.wrong{border-color:var(--red);background:rgba(233,69,96,.08);animation:shake .4s ease}
+.opt-card.wrong .opt-letter{background:var(--red);color:#fff;border-color:var(--red)}
+.opt-card.disabled{pointer-events:none;opacity:.4}
+.opt-card.disabled.correct{opacity:1}
+
+/* Lore */
+.lore{background:linear-gradient(135deg,rgba(200,168,78,.05),rgba(200,168,78,.02));border:1px solid var(--gold-border);border-radius:12px;padding:14px 16px;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start;animation:fadeUp .35s ease;position:relative;overflow:hidden}
+.lore::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,168,78,.3),transparent)}
+.lore.hidden{display:none}
+.lore-svg{color:var(--gold);opacity:.6;flex-shrink:0;margin-top:2px}
+.lore p{font-style:italic;color:#a09585;font-size:.82rem;line-height:1.5}
+
+/* Next Btn */
+.btn-next{background:linear-gradient(135deg,var(--gold-dim),var(--gold),var(--gold-dim));background-size:200%;animation:shimmer 4s linear infinite;border:none;border-radius:12px;padding:11px 26px;font-family:'Cinzel',serif;font-size:.88rem;font-weight:700;color:#1a1408;cursor:pointer;display:flex;align-items:center;gap:6px;margin:0 auto;transition:all .3s}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(200,168,78,.3)}
+.btn-next.hidden{display:none}
+.btn-next svg{color:#1a1408}
+
+/* â”€â”€â”€ Results â”€â”€â”€ */
+.results-box{text-align:center;animation:fadeUp .7s ease;max-width:460px;width:100%}
+.res-sigil{margin-bottom:10px}
+.res-sigil-svg{color:var(--gold);animation:float 2.5s ease-in-out infinite,glow-pulse 3s ease-in-out infinite}
+.res-title{font-family:'Cinzel Decorative',serif;font-size:clamp(1.5rem,3.5vw,2.3rem);color:var(--gold);text-shadow:0 0 28px rgba(200,168,78,.3);margin-bottom:6px}
+.res-quote{font-style:italic;color:var(--muted);font-size:.95rem;margin-bottom:24px}
+
+.res-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+.rs{background:var(--gold-bg);border:1px solid var(--gold-border);border-radius:var(--radius);padding:12px 4px;position:relative;overflow:hidden}
+.rs::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,168,78,.2),transparent)}
+.rs-ico{color:var(--gold);opacity:.4;display:block;margin:0 auto 4px}
+.rs-val{font-family:'Cinzel',serif;font-size:1.3rem;font-weight:700;color:var(--gold)}
+.rs-lbl{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+
+.res-bar-track{width:100%;height:5px;background:rgba(200,168,78,.06);border-radius:5px;margin-bottom:22px;overflow:hidden}
+.res-bar-fill{height:100%;width:0;border-radius:5px;transition:width 1.2s ease;box-shadow:0 0 8px rgba(200,168,78,.2)}
+.res-bar-fill.great{background:linear-gradient(90deg,var(--green),#80e0a0)}
+.res-bar-fill.good{background:linear-gradient(90deg,var(--gold),var(--gold-light))}
+.res-bar-fill.poor{background:linear-gradient(90deg,var(--red),#ff7070)}
+
+.res-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.btn-gold{background:linear-gradient(135deg,var(--gold-dim),var(--gold),var(--gold-dim));background-size:200%;animation:shimmer 4s linear infinite;border:none;border-radius:40px;padding:11px 24px;font-family:'Cinzel',serif;font-size:.85rem;font-weight:700;color:#1a1408;cursor:pointer;transition:all .3s;box-shadow:0 4px 16px rgba(200,168,78,.2);display:flex;align-items:center;gap:6px}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(200,168,78,.35)}
+.btn-gold svg{color:#1a1408}
+.btn-ghost{background:transparent;border:1px solid var(--gold-border);border-radius:40px;padding:9px 20px;font-family:'Cinzel',serif;font-size:.8rem;color:var(--gold);cursor:pointer;transition:all .3s}
+.btn-ghost:hover{border-color:var(--gold);background:var(--gold-bg)}
+.btn-ghost.small{font-size:.72rem;padding:6px 14px}
+
+/* â”€â”€â”€ Leaderboard â”€â”€â”€ */
+.lb-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px;justify-content:center}
+.lb-tab{background:var(--gold-bg);border:1px solid var(--gold-border);border-radius:16px;padding:5px 12px;font-size:.72rem;color:var(--muted);cursor:pointer;transition:all .2s;font-family:'Cinzel',serif}
+.lb-tab.active,.lb-tab:hover{color:var(--gold);border-color:var(--gold);background:rgba(200,168,78,.1)}
+.lb-list{display:flex;flex-direction:column;gap:6px}
+.lb-row{display:flex;align-items:center;gap:10px;background:var(--gold-bg);border:1px solid var(--gold-border);border-radius:12px;padding:10px 14px;animation:slideIn .3s ease both}
+.lb-rank{font-size:1.1rem;width:28px;text-align:center;flex-shrink:0}
+.lb-info{flex:1}
+.lb-score{font-family:'Cinzel',serif;font-weight:700;color:var(--gold);display:block;font-size:.9rem}
+.lb-meta{font-size:.7rem;color:var(--muted)}
+.lb-date{font-size:.7rem;color:var(--muted)}
+.lb-empty{text-align:center;color:var(--muted);font-style:italic;padding:28px;display:flex;flex-direction:column;align-items:center;gap:8px}
+
+/* â”€â”€â”€ Settings â”€â”€â”€ */
+.settings-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.setting-row{display:flex;justify-content:space-between;align-items:center;background:var(--gold-bg);border:1px solid var(--gold-border);border-radius:12px;padding:12px 14px}
+.setting-label{font-family:'Cinzel',serif;font-size:.85rem;color:var(--gold);display:block}
+.setting-desc{font-size:.7rem;color:var(--muted);display:block}
+
+.toggle{position:relative;width:42px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:rgba(200,168,78,.12);border-radius:22px;cursor:pointer;transition:all .3s;border:1px solid rgba(200,168,78,.1)}
+.slider::before{content:'';position:absolute;height:16px;width:16px;left:2px;bottom:2px;background:#444;border-radius:50%;transition:all .3s}
+.toggle input:checked+.slider{background:var(--gold);border-color:var(--gold)}
+.toggle input:checked+.slider::before{transform:translateX(20px);background:#fff;box-shadow:0 0 6px rgba(255,255,255,.3)}
+
+.app-info{text-align:center;margin-top:20px;color:var(--muted);font-size:.75rem;font-style:italic;display:flex;flex-direction:column;align-items:center;gap:4px}
+
+/* â”€â”€â”€ Responsive â”€â”€â”€ */
+@media(max-width:600px){
+    .opts,.category-grid{grid-template-columns:1fr}
+    .res-stats{grid-template-columns:repeat(2,1fr)}
+    .quiz-box,.panel{padding:16px;border-radius:16px}
+    .cat-all{grid-column:auto}
+    .corner{display:none}
+}
+
+</style>
+</head>
+<body>
+    <canvas id="particles"></canvas>
+    <div class="vignette"></div>
+
+    <!-- ===== SVG SYMBOL DEFS ===== -->
+    <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <!-- Wolf (Stark) -->
+            <symbol id="ico-wolf" viewBox="0 0 64 64"><path d="M32 4c-2 4-8 8-12 14-3 5-4 10-2 15 1 3 3 6 6 8l-6 10-2 5h8l4-8 2 8h8l2-8 4 8h8l-2-5-6-10c3-2 5-5 6-8 2-5 1-10-2-15C44 12 38 8 36 4l-2-2-2 2z" fill="currentColor"/></symbol>
+            <!-- Lion (Lannister) -->
+            <symbol id="ico-lion" viewBox="0 0 64 64"><path d="M32 6c-4 0-8 3-10 6-1 2-1 5 0 7l-6 4-4 6 4 2 4-3c0 4 2 8 5 10l-4 8-3 6h6l4-7 1 7h6l1-7 4 7h6l-3-6-4-8c3-2 5-6 5-10l4 3 4-2-4-6-6-4c1-2 1-5 0-7C40 9 36 6 32 6zm-4 12a2 2 0 110 4 2 2 0 010-4zm8 0a2 2 0 110 4 2 2 0 010-4z" fill="currentColor"/></symbol>
+            <!-- Dragon (Targaryen) -->
+            <symbol id="ico-dragon" viewBox="0 0 64 64"><path d="M20 8l-4 10 6 2-2 8 8-4 4 8 4-8 8 4-2-8 6-2-4-10-6 4-4-6-4 6-6-4zm12 28c-6 0-12 4-14 10l-2 6h32l-2-6c-2-6-8-10-14-10z" fill="currentColor"/></symbol>
+            <!-- Stag (Baratheon) -->
+            <symbol id="ico-stag" viewBox="0 0 64 64"><path d="M32 4l-6 12-8-4 4 10-6 4 8 2v6l-8 6-4 8h6l6-6 4 10h8l4-10 6 6h6l-4-8-8-6v-6l8-2-6-4 4-10-8 4-6-12z" fill="currentColor"/></symbol>
+            <!-- Sword -->
+            <symbol id="ico-sword" viewBox="0 0 24 24"><path d="M5 20l3-3m0 0l10-10 2-5-5 2L5 14l3 3zm4-1l2 2m-5-5l2 2" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></symbol>
+            <!-- Shield -->
+            <symbol id="ico-shield" viewBox="0 0 24 24"><path d="M12 3L4 7v5c0 5.5 3.4 10.3 8 12 4.6-1.7 8-6.5 8-12V7l-8-4z" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+            <!-- Crown -->
+            <symbol id="ico-crown" viewBox="0 0 24 24"><path d="M3 18h18v2H3v-2zm1-2l2-8 4 4 2-6 2 6 4-4 2 8H4z" fill="currentColor"/></symbol>
+            <!-- Scroll -->
+            <symbol id="ico-scroll" viewBox="0 0 24 24"><path d="M19 3H7a2 2 0 00-2 2v2H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2v-2h1a2 2 0 002-2V5a2 2 0 00-2-2zm-3 16H4V9h1v6a2 2 0 002 2h9v2zm3-4H7V5h12v10z" fill="currentColor"/></symbol>
+            <!-- Castle -->
+            <symbol id="ico-castle" viewBox="0 0 24 24"><path d="M1 21h22M3 21V9l2-2V3h2v4l2-2V3h2v2l2-2V3h2v2l2 2V3h2v4l2 2v12M7 21v-4h4v4m2-8a2 2 0 114 0" fill="none" stroke="currentColor" stroke-width="1.2"/></symbol>
+            <!-- Flame -->
+            <symbol id="ico-flame" viewBox="0 0 24 24"><path d="M12 2c-4 6-7 9-7 14a7 7 0 1014 0c0-5-3-8-7-14z" fill="currentColor" opacity=".85"/><path d="M12 9c-2 3-3.5 5-3.5 8a3.5 3.5 0 107 0c0-3-1.5-5-3.5-8z" fill="currentColor" opacity=".5"/></symbol>
+            <!-- Ornament corners -->
+            <symbol id="ico-corner" viewBox="0 0 40 40"><path d="M0 40V20Q0 0 20 0h20" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M0 40V28Q0 8 20 8h12" fill="none" stroke="currentColor" stroke-width="0.8" opacity=".4"/><circle cx="20" cy="0" r="2" fill="currentColor" opacity=".6"/></symbol>
+        </defs>
+    </svg>
+
+    <!-- ===== SPLASH ===== -->
+    <div class="screen active" id="splashScreen">
+        <div class="splash">
+            <svg class="splash-icon" width="80" height="80"><use href="#ico-crown"/></svg>
+            <div class="splash-ring"></div>
+            <p class="splash-text">Summoning the Realm...</p>
+        </div>
+    </div>
+
+    <!-- ===== HOME ===== -->
+    <div class="screen" id="homeScreen">
+        <div class="home-container">
+            <div class="home-sigil">
+                <svg class="sigil-glow" width="80" height="80"><use href="#ico-crown"/></svg>
+            </div>
+            <h1 class="app-title">The Iron<br><span>Quiz</span></h1>
+            <p class="app-tagline">A Game of Thrones Trivia Experience</p>
+            <div class="ornament-line">
+                <svg width="20" height="20"><use href="#ico-sword"/></svg>
+                <div class="orn-line"></div>
+                <svg width="16" height="16"><use href="#ico-flame"/></svg>
+                <div class="orn-line"></div>
+                <svg width="20" height="20" style="transform:scaleX(-1)"><use href="#ico-sword"/></svg>
+            </div>
+            <nav class="home-nav">
+                <button class="nav-btn" onclick="showScreen('categoryScreen')">
+                    <svg class="nav-svg" width="28" height="28"><use href="#ico-castle"/></svg>
+                    <div><span class="nav-label">Play Quiz</span><span class="nav-sub">Choose your realm & difficulty</span></div>
+                    <span class="nav-arrow">â€º</span>
+                </button>
+                <button class="nav-btn" onclick="showScreen('leaderboardScreen')">
+                    <svg class="nav-svg" width="28" height="28"><use href="#ico-crown"/></svg>
+                    <div><span class="nav-label">Leaderboard</span><span class="nav-sub">Your greatest triumphs</span></div>
+                    <span class="nav-arrow">â€º</span>
+                </button>
+                <button class="nav-btn" onclick="showScreen('settingsScreen')">
+                    <svg class="nav-svg" width="28" height="28"><use href="#ico-shield"/></svg>
+                    <div><span class="nav-label">Settings</span><span class="nav-sub">Sound, timer & display</span></div>
+                    <span class="nav-arrow">â€º</span>
+                </button>
+            </nav>
+            <p class="home-motto">"When you play the game of thrones, you win or you die."</p>
+            <p class="home-credit">â€” Cersei Lannister</p>
+        </div>
+    </div>
+
+    <!-- ===== CATEGORY SELECT ===== -->
+    <div class="screen" id="categoryScreen">
+        <div class="panel">
+            <button class="back-btn" onclick="showScreen('homeScreen')">
+                <svg width="14" height="14"><use href="#ico-sword"/></svg> Back
+            </button>
+            <h2 class="panel-title">Choose Your Realm</h2>
+            <p class="panel-sub">Select a category to prove your knowledge</p>
+            <div class="category-grid" id="categoryGrid"></div>
+        </div>
+    </div>
+
+    <!-- ===== DIFFICULTY SELECT ===== -->
+    <div class="screen" id="difficultyScreen">
+        <div class="panel">
+            <button class="back-btn" onclick="showScreen('categoryScreen')">
+                <svg width="14" height="14"><use href="#ico-sword"/></svg> Back
+            </button>
+            <h2 class="panel-title" id="diffTitle">Select Difficulty</h2>
+            <p class="panel-sub">How bold are you?</p>
+            <div class="difficulty-cards">
+                <button class="diff-card easy" onclick="startGame('easy')">
+                    <svg class="diff-svg" width="32" height="32"><use href="#ico-shield"/></svg>
+                    <div><span class="diff-name">Squire</span><span class="diff-desc">20 seconds Â· Forgiving</span></div>
+                </button>
+                <button class="diff-card medium" onclick="startGame('medium')">
+                    <svg class="diff-svg" width="32" height="32"><use href="#ico-sword"/></svg>
+                    <div><span class="diff-name">Knight</span><span class="diff-desc">15 seconds Â· Balanced</span></div>
+                </button>
+                <button class="diff-card hard" onclick="startGame('hard')">
+                    <svg class="diff-svg" width="32" height="32"><use href="#ico-flame"/></svg>
+                    <div><span class="diff-name">Lord Commander</span><span class="diff-desc">10 seconds Â· Ruthless</span></div>
+                </button>
+                <button class="diff-card throne" onclick="startGame('all')">
+                    <svg class="diff-svg" width="32" height="32"><use href="#ico-crown"/></svg>
+                    <div><span class="diff-name">Iron Throne</span><span class="diff-desc">12 seconds Â· All difficulties mixed</span></div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== QUIZ ===== -->
+    <div class="screen" id="quizScreen">
+        <div class="quiz-box">
+            <div class="corner tl"><svg width="28" height="28"><use href="#ico-corner"/></svg></div>
+            <div class="corner tr"><svg width="28" height="28"><use href="#ico-corner"/></svg></div>
+            <div class="corner bl"><svg width="28" height="28"><use href="#ico-corner"/></svg></div>
+            <div class="corner br"><svg width="28" height="28"><use href="#ico-corner"/></svg></div>
+
+            <div class="quiz-top">
+                <div class="qt-left">
+                    <span class="q-counter" id="qCounter">1/10</span>
+                    <span class="streak-badge" id="streakBadge">
+                        <svg width="14" height="14"><use href="#ico-flame"/></svg> <span id="streakNum">0</span>
+                    </span>
+                </div>
+                <div class="qt-right">
+                    <span class="score-live" id="scoreLive">0</span>
+                    <div class="timer-ring" id="timerRing">
+                        <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="t-bg"/><circle cx="20" cy="20" r="17" class="t-fg" id="timerCircle"/></svg>
+                        <span class="t-num" id="timerNum">15</span>
+                    </div>
+                </div>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+            <div class="q-header">
+                <span class="diff-tag" id="diffTag">Easy</span>
+                <span class="cat-tag" id="catTag">
+                    <svg width="12" height="12" id="catTagIcon"><use href="#ico-castle"/></svg>
+                    <span id="catTagText">Houses</span>
+                </span>
+            </div>
+
+            <div class="q-sigil" id="qSigil"></div>
+            <h2 class="q-text" id="qText"></h2>
+            <div class="opts" id="optsGrid"></div>
+            <div class="lore hidden" id="loreBox">
+                <svg class="lore-svg" width="22" height="22"><use href="#ico-scroll"/></svg>
+                <p id="loreText"></p>
+            </div>
+            <button class="btn-next hidden" id="btnNext" onclick="nextQ()">
+                Continue <svg width="14" height="14"><use href="#ico-sword"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== RESULTS ===== -->
+    <div class="screen" id="resultsScreen">
+        <div class="results-box">
+            <div class="res-sigil" id="resSigil"></div>
+            <h1 class="res-title" id="resTitle"></h1>
+            <p class="res-quote" id="resQuote"></p>
+            <div class="res-stats" id="resStats"></div>
+            <div class="res-bar-track"><div class="res-bar-fill" id="resBarFill"></div></div>
+            <div class="res-actions">
+                <button class="btn-gold" onclick="startGame(lastDifficulty)">
+                    <svg width="16" height="16"><use href="#ico-sword"/></svg> Play Again
+                </button>
+                <button class="btn-ghost" onclick="showScreen('categoryScreen')">Change Realm</button>
+                <button class="btn-ghost" onclick="showScreen('homeScreen')">Home</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== LEADERBOARD ===== -->
+    <div class="screen" id="leaderboardScreen">
+        <div class="panel">
+            <button class="back-btn" onclick="showScreen('homeScreen')">
+                <svg width="14" height="14"><use href="#ico-sword"/></svg> Back
+            </button>
+            <h2 class="panel-title">
+                <svg width="24" height="24" style="color:var(--gold)"><use href="#ico-crown"/></svg> Hall of Heroes
+            </h2>
+            <div class="lb-tabs" id="lbTabs"></div>
+            <div class="lb-list" id="lbList"></div>
+            <button class="btn-ghost small" style="margin-top:16px" onclick="if(confirm('Erase all scores?'))clearScores()">Clear All Scores</button>
+        </div>
+    </div>
+
+    <!-- ===== SETTINGS ===== -->
+    <div class="screen" id="settingsScreen">
+        <div class="panel">
+            <button class="back-btn" onclick="showScreen('homeScreen')">
+                <svg width="14" height="14"><use href="#ico-sword"/></svg> Back
+            </button>
+            <h2 class="panel-title">
+                <svg width="22" height="22" style="color:var(--gold)"><use href="#ico-shield"/></svg> Settings
+            </h2>
+            <div class="settings-list">
+                <div class="setting-row">
+                    <div><span class="setting-label">Sound Effects</span><span class="setting-desc">Battle sounds & feedback tones</span></div>
+                    <label class="toggle"><input type="checkbox" id="soundToggle" checked onchange="saveSetting('sound',this.checked)"><span class="slider"></span></label>
+                </div>
+                <div class="setting-row">
+                    <div><span class="setting-label">Haptic Feedback</span><span class="setting-desc">Vibration on mobile devices</span></div>
+                    <label class="toggle"><input type="checkbox" id="vibeToggle" checked onchange="saveSetting('vibe',this.checked)"><span class="slider"></span></label>
+                </div>
+                <div class="setting-row">
+                    <div><span class="setting-label">Lore Scrolls</span><span class="setting-desc">Show lore after each answer</span></div>
+                    <label class="toggle"><input type="checkbox" id="loreToggle" checked onchange="saveSetting('lore',this.checked)"><span class="slider"></span></label>
+                </div>
+                <div class="setting-row">
+                    <div><span class="setting-label">Ember Particles</span><span class="setting-desc">Floating background embers</span></div>
+                    <label class="toggle"><input type="checkbox" id="particleToggle" checked onchange="saveSetting('particles',this.checked)"><span class="slider"></span></label>
+                </div>
+            </div>
+            <div class="app-info">
+                <svg width="18" height="18" style="color:var(--gold);opacity:.5"><use href="#ico-crown"/></svg>
+                <p>The Iron Quiz v2.0</p>
+                <p>40 questions Â· 4 realms Â· âˆž glory</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+/* ============================
+   QUESTIONS DB v2 â€” WITH ICONS
+   ============================ */
+const QUESTIONS = {
+    houses: {
+        label: "Great Houses", icon: "#ico-castle", emoji: "ðŸ°",
+        desc: "Sigils, words, and seats of power",
+        color: "#c8a84e", bgAccent: "rgba(200,168,78,0.08)",
+        questions: [
+            { q: "Which Great House rules from Winterfell as Wardens of the North?", o: ["Lannister","Stark","Baratheon","Targaryen"], a: 1, d: "easy", lore: "The Starks have ruled from Winterfell for thousands of years, claiming descent from Bran the Builder.", sigil: "#ico-wolf" },
+            { q: "What are the words of House Stark?", o: ["Ours Is The Fury","Fire and Blood","Winter Is Coming","Hear Me Roar"], a: 2, d: "easy", lore: "Uniquely among the Great Houses, the Stark words are not a boast but a warning.", sigil: "#ico-wolf" },
+            { q: "Which House's words are 'Fire and Blood'?", o: ["Baratheon","Martell","Lannister","Targaryen"], a: 3, d: "easy", lore: "The words reflect the Targaryen method of conquest â€” dragonfire â€” and their Valyrian blood.", sigil: "#ico-dragon" },
+            { q: "What is the seat of House Greyjoy?", o: ["Harrenhal","Ten Towers","Pyke","Lordsport"], a: 2, d: "medium", lore: "Pyke is built on sea stacks connected by rope bridges, reflecting the Ironborn's bond with the sea.", sigil: "#ico-castle" },
+            { q: "Which House holds The Eyrie atop the Mountains of the Moon?", o: ["Tully","Arryn","Baelish","Royce"], a: 1, d: "easy", lore: "The Eyrie is impregnable. Its sky cells are among the most feared dungeons in Westeros.", sigil: "#ico-castle" },
+            { q: "Who is the Lord of Highgarden during the War of the Five Kings?", o: ["Mace Tyrell","Loras Tyrell","Willas Tyrell","Olenna Tyrell"], a: 0, d: "medium", lore: "Though Mace held the title, his mother Olenna was the true power behind House Tyrell.", sigil: "#ico-crown" },
+            { q: "What are the official words of House Lannister?", o: ["We Do Not Sow","Hear Me Roar","A Lannister Always Pays","Growing Strong"], a: 1, d: "medium", lore: "'A Lannister always pays his debts' is their unofficial motto, but 'Hear Me Roar' is the true one.", sigil: "#ico-lion" },
+            { q: "Which Great House rules Dorne from Sunspear?", o: ["Tyrell","Tully","Martell","Hightower"], a: 2, d: "easy", lore: "House Martell rules Dorne â€” the only kingdom never conquered by Aegon the Conqueror.", sigil: "#ico-shield" },
+            { q: "What is the ancestral Valyrian steel sword of House Stark?", o: ["Longclaw","Ice","Dawn","Heartsbane"], a: 1, d: "medium", lore: "Ice was melted down by Tywin into two swords: Oathkeeper and Widow's Wail.", sigil: "#ico-sword" },
+            { q: "Which House's unofficial motto is 'A Lannister always pays his debts'?", o: ["Baratheon","Stark","Lannister","Tyrell"], a: 2, d: "easy", lore: "This phrase is used both as a promise and a threat throughout the series.", sigil: "#ico-lion" }
+        ]
+    },
+    characters: {
+        label: "Characters", icon: "#ico-crown", emoji: "ðŸ‘¤",
+        desc: "Heroes, villains, and the cunning",
+        color: "#e94560", bgAccent: "rgba(233,69,96,0.08)",
+        questions: [
+            { q: "Who served as Lord of Casterly Rock and Hand of the King?", o: ["Tywin Lannister","Jaime Lannister","Kevan Lannister","Tyrion Lannister"], a: 0, d: "easy", lore: "Tywin served as Hand to Aerys II and later to his grandson Joffrey.", sigil: "#ico-lion" },
+            { q: "Which character is known as 'The Imp'?", o: ["Theon Greyjoy","Jaime Lannister","Tyrion Lannister","Petyr Baelish"], a: 2, d: "easy", lore: "Despite his brilliance, Tyrion received no credit for saving King's Landing.", sigil: "#ico-lion" },
+            { q: "Who was Lord of Winterfell at the start of the series?", o: ["Robb Stark","Eddard Stark","Benjen Stark","Rickard Stark"], a: 1, d: "easy", lore: "Ned's execution sparked the War of the Five Kings.", sigil: "#ico-wolf" },
+            { q: "Which character is called 'Littlefinger'?", o: ["Varys","Petyr Baelish","Bronn","Qyburn"], a: 1, d: "easy", lore: "Named for the small peninsula where his family held land.", sigil: "#ico-scroll" },
+            { q: "Who is known as 'The Hound'?", o: ["Gregor Clegane","Sandor Clegane","Jorah Mormont","Brienne of Tarth"], a: 1, d: "easy", lore: "Sandor's face was burned by his brother Gregor, giving him a lifelong fear of fire.", sigil: "#ico-flame" },
+            { q: "Who killed Tywin Lannister?", o: ["Jaime","Cersei","Tyrion","Arya"], a: 2, d: "medium", lore: "Tyrion killed his father with a crossbow after discovering his betrayal.", sigil: "#ico-lion" },
+            { q: "Which knight is called 'The Kingslayer'?", o: ["Barristan Selmy","Loras Tyrell","Jaime Lannister","Arthur Dayne"], a: 2, d: "easy", lore: "Jaime killed Mad King Aerys, whom he was sworn to protect.", sigil: "#ico-sword" },
+            { q: "Who is 'The Spider' and master of whisperers?", o: ["Littlefinger","Varys","Qyburn","Pycelle"], a: 1, d: "easy", lore: "Varys runs a vast spy network across two continents.", sigil: "#ico-scroll" },
+            { q: "Which character says 'Valar Morghulis' to Arya Stark?", o: ["Daenerys","Syrio Forel","Jaqen H'ghar","Melisandre"], a: 2, d: "medium", lore: "'All men must die' â€” the greeting of the Faceless Men.", sigil: "#ico-flame" },
+            { q: "Who forged Robert Baratheon's war hammer?", o: ["Tobho Mott","Gendry","Donal Noye","Mikken"], a: 2, d: "hard", lore: "Donal Noye later died defending Castle Black against a giant.", sigil: "#ico-stag" }
+        ]
+    },
+    battles: {
+        label: "Battles & Events", icon: "#ico-sword", emoji: "âš”ï¸",
+        desc: "Wars, weddings, and betrayals",
+        color: "#ff6b35", bgAccent: "rgba(255,107,53,0.08)",
+        questions: [
+            { q: "What event is known as 'The Red Wedding'?", o: ["Joffrey's feast","Massacre at the Twins","Daenerys's wedding","Ramsay's wedding"], a: 1, d: "medium", lore: "Walder Frey violated sacred guest right by slaughtering Robb Stark and his bannermen.", sigil: "#ico-sword" },
+            { q: "Who poisoned King Joffrey at the Purple Wedding?", o: ["Cersei","Sansa","Olenna Tyrell","Margaery"], a: 2, d: "hard", lore: "Olenna conspired with Littlefinger using poison from Sansa's hairnet.", sigil: "#ico-crown" },
+            { q: "Who defended King's Landing at the Battle of the Blackwater?", o: ["Stannis","Tyrion Lannister","Joffrey","Jaime"], a: 1, d: "medium", lore: "Tyrion used wildfire to destroy Stannis's fleet, saving the capital.", sigil: "#ico-flame" },
+            { q: "Who won the Battle of the Bastards?", o: ["Ramsay Bolton","Jon Snow","Petyr Baelish","Sansa Stark"], a: 1, d: "easy", lore: "Jon was saved by the Knights of the Vale at Sansa's request.", sigil: "#ico-wolf" },
+            { q: "What destroyed the Great Sept of Baelor?", o: ["Dragonfire","Wildfire","Earthquake","Siege"], a: 1, d: "medium", lore: "Cersei ignited wildfire beneath the Sept, killing the High Sparrow and the Tyrells.", sigil: "#ico-flame" },
+            { q: "Where did the Night King raise thousands of dead?", o: ["Castle Black","Hardhome","Beyond the Wall","Winterfell"], a: 1, d: "medium", lore: "Jon witnessed the Night King raise dead wildlings with a single gesture.", sigil: "#ico-flame" },
+            { q: "Who killed the Night King?", o: ["Jon Snow","Daenerys","Arya Stark","Bran Stark"], a: 2, d: "easy", lore: "Arya used the Catspaw dagger â€” the same blade once meant to kill Bran.", sigil: "#ico-sword" },
+            { q: "What rebellion overthrew the Targaryen dynasty?", o: ["War of Five Kings","Robert's Rebellion","Blackfyre Rebellion","Dance of Dragons"], a: 1, d: "easy", lore: "Robert killed Prince Rhaegar at the Trident, ending 283 years of Targaryen rule.", sigil: "#ico-stag" },
+            { q: "Which city did Daenerys burn despite its surrender?", o: ["Meereen","Astapor","Volantis","King's Landing"], a: 3, d: "medium", lore: "Despite the bells ringing surrender, Daenerys chose fire and blood.", sigil: "#ico-dragon" },
+            { q: "What volcanic cataclysm destroyed the Valyrian Freehold?", o: ["A great war","The Doom","A plague","A dragon war"], a: 1, d: "medium", lore: "The Fourteen Flames erupted simultaneously, destroying the greatest civilization in history.", sigil: "#ico-flame" }
+        ]
+    },
+    lore: {
+        label: "Deep Lore", icon: "#ico-scroll", emoji: "ðŸ“œ",
+        desc: "Ancient history and hidden secrets",
+        color: "#7b68ee", bgAccent: "rgba(123,104,238,0.08)",
+        questions: [
+            { q: "What is dragonglass also known as?", o: ["Valyrian steel","Obsidian","Moonstone","Firestone"], a: 1, d: "easy", lore: "Obsidian is one of the few substances that can kill White Walkers.", sigil: "#ico-flame" },
+            { q: "Who built the Wall according to legend?", o: ["Aegon I","The Night King","Bran the Builder","The Children"], a: 2, d: "medium", lore: "Bran raised it 8,000 years ago with the help of giants and ancient magic.", sigil: "#ico-castle" },
+            { q: "What is the Iron Throne forged from?", o: ["Gold","Valyrian steel","Swords of defeated kings","Dragon bones"], a: 2, d: "easy", lore: "Aegon forged it from 1,000 swords using Balerion the Black Dread's fire.", sigil: "#ico-crown" },
+            { q: "Which Valyrian steel dagger nearly killed Bran Stark?", o: ["Longclaw","Catspaw","Dark Sister","Lady Forlorn"], a: 1, d: "hard", lore: "The Catspaw passed from Littlefinger to Bran to Arya, who slew the Night King.", sigil: "#ico-sword" },
+            { q: "What ancient order has guarded the Wall for 8,000 years?", o: ["Kingsguard","Night's Watch","Golden Company","Faceless Men"], a: 1, d: "easy", lore: "By the series start, the Watch had dwindled to fewer than 1,000 brothers.", sigil: "#ico-shield" },
+            { q: "Who created the White Walkers?", o: ["The Night King","Children of the Forest","First Men","Valyrians"], a: 1, d: "medium", lore: "The Children created them as a weapon against the First Men â€” and lost control.", sigil: "#ico-flame" },
+            { q: "What language is 'Valar Morghulis' from?", o: ["Dothraki","Common Tongue","High Valyrian","Old Ghiscari"], a: 2, d: "medium", lore: "High Valyrian was the language of the Freehold and is still used in formal contexts.", sigil: "#ico-scroll" },
+            { q: "How many regions actually make up the 'Seven Kingdoms'?", o: ["Seven","Eight","Nine","Six"], a: 2, d: "hard", lore: "There are nine regions â€” the 'Seven' refers to the kingdoms at the time of Aegon's Conquest.", sigil: "#ico-crown" },
+            { q: "What are Weirwood trees known for?", o: ["Bearing fruit","Having carved faces","Growing in deserts","Producing steel"], a: 1, d: "easy", lore: "Weirwoods have faces carved by the Children and are sacred to the Old Gods.", sigil: "#ico-scroll" },
+            { q: "What is the name of the vast continent east of Westeros?", o: ["Sothoryos","Ulthos","Essos","Yi Ti"], a: 2, d: "easy", lore: "Essos is home to the Free Cities, Dothraki Sea, and Slaver's Bay.", sigil: "#ico-scroll" }
+        ]
+    }
+};
+
+</script>
+    <script>
+/* =========================================
+   THE IRON QUIZ v2 â€” ENHANCED AUDIO ENGINE
+   ========================================= */
+const AudioEngine = (() => {
+    let ctx = null;
+    function getCtx() {
+        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+        return ctx;
+    }
+    function tone(freq, type, dur, vol = 0.2, delay = 0) {
+        if (!settings.sound) return;
+        try {
+            const c = getCtx(), o = c.createOscillator(), g = c.createGain();
+            o.type = type; o.frequency.value = freq;
+            const t = c.currentTime + delay;
+            g.gain.setValueAtTime(0, t);
+            g.gain.linearRampToValueAtTime(vol, t + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            o.connect(g); g.connect(c.destination);
+            o.start(t); o.stop(t + dur);
+        } catch(e) {}
+    }
+    function chord(freqs, type, dur, vol) {
+        freqs.forEach(f => tone(f, type, dur, vol));
+    }
+    return {
+        correct() {
+            // Triumphant rising arpeggio
+            tone(523, 'sine', 0.12, 0.2);
+            tone(659, 'sine', 0.12, 0.2, 0.08);
+            tone(784, 'sine', 0.18, 0.25, 0.16);
+            tone(1047, 'sine', 0.3, 0.15, 0.24);
+        },
+        wrong() {
+            // Dissonant minor
+            tone(220, 'sawtooth', 0.25, 0.12);
+            tone(208, 'sawtooth', 0.3, 0.1, 0.1);
+            tone(185, 'square', 0.4, 0.06, 0.2);
+        },
+        tick() {
+            tone(1200, 'sine', 0.03, 0.06);
+        },
+        tickUrgent() {
+            tone(1600, 'square', 0.04, 0.1);
+            tone(800, 'square', 0.04, 0.06, 0.05);
+        },
+        click() {
+            tone(800, 'sine', 0.04, 0.08);
+        },
+        navigate() {
+            tone(600, 'sine', 0.06, 0.1);
+            tone(900, 'sine', 0.08, 0.08, 0.05);
+        },
+        start() {
+            // Epic horn-like start
+            chord([262, 330, 392], 'sawtooth', 0.5, 0.08);
+            tone(523, 'sine', 0.4, 0.15, 0.3);
+        },
+        fanfare() {
+            // Victory fanfare
+            [523, 659, 784, 1047].forEach((f, i) => tone(f, 'sine', 0.3, 0.18, i * 0.12));
+            setTimeout(() => chord([523, 659, 784], 'sine', 0.6, 0.1), 600);
+        },
+        defeat() {
+            // Somber descend
+            [392, 330, 262, 196].forEach((f, i) => tone(f, 'sine', 0.4, 0.12, i * 0.2));
+        },
+        timeup() {
+            tone(400, 'square', 0.15, 0.12);
+            tone(300, 'square', 0.15, 0.1, 0.12);
+            tone(200, 'square', 0.3, 0.08, 0.24);
+        },
+        streak() {
+            // Rapid ascending sparkle
+            [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 'sine', 0.08, 0.1, i * 0.04));
+        },
+        ambient() {
+            // Low ambient drone (subtle)
+            tone(65, 'sine', 2, 0.03);
+            tone(98, 'sine', 2, 0.02, 0.5);
+        }
+    };
+})();
+
+</script>
+    <script>
+/* ============================
+   THE IRON QUIZ v2 â€” APP ENGINE
+   (Updated with cleaner HUD/game flow)
+   ============================ */
+
+// â”€â”€â”€ Settings â”€â”€â”€
+let settings = { sound: true, vibe: true, lore: true, particles: true };
+function loadSettings() {
+    try { const s = JSON.parse(localStorage.getItem('iq_settings')); if (s) settings = { ...settings, ...s }; } catch(e) {}
+    document.getElementById('soundToggle').checked = settings.sound;
+    document.getElementById('vibeToggle').checked = settings.vibe;
+    document.getElementById('loreToggle').checked = settings.lore;
+    document.getElementById('particleToggle').checked = settings.particles;
+}
+function saveSetting(key, val) {
+    settings[key] = val;
+    localStorage.setItem('iq_settings', JSON.stringify(settings));
+    if (key === 'particles') toggleParticles(val);
+}
+
+// â”€â”€â”€ DOM refs â”€â”€â”€
+const scoreLive    = document.getElementById('scoreLive');
+const streakBadge  = document.getElementById('streakBadge');
+const streakNum    = document.getElementById('streakNum');
+const progress     = document.getElementById('progressFill');
+const qCounter     = document.getElementById('qCounter');
+const qText        = document.getElementById('qText');
+const optsGrid     = document.getElementById('optsGrid');
+const loreBox      = document.getElementById('loreBox');
+const loreText     = document.getElementById('loreText');
+const nextBtn      = document.getElementById('btnNext');
+const diffTag      = document.getElementById('diffTag');
+const catTag       = document.getElementById('catTag');
+const catTagIcon   = document.getElementById('catTagIcon');
+const catTagText   = document.getElementById('catTagText');
+const qSigil       = document.getElementById('qSigil');
+const timerCircle  = document.getElementById('timerCircle');
+const timerNum     = document.getElementById('timerNum');
+const timerRing    = document.getElementById('timerRing');
+const quizBox      = document.querySelector('.quiz-box');
+
+// â”€â”€â”€ Particles â”€â”€â”€
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let parts = [], animating = true;
+function resizeCanvas() { canvas.width = innerWidth; canvas.height = innerHeight; }
+resizeCanvas(); addEventListener('resize', resizeCanvas);
+
+class Ember {
+    constructor(init) { this.reset(init); }
+    reset(init) {
+        this.x = Math.random() * canvas.width;
+        this.y = init ? Math.random() * canvas.height : canvas.height + Math.random() * 20;
+        this.s = Math.random() * 2.2 + 0.4;
+        this.vy = -(Math.random() * 0.45 + 0.12);
+        this.vx = (Math.random() - 0.5) * 0.2;
+        this.op = Math.random() * 0.45 + 0.15;
+        this.life = Math.random() * 280 + 120;
+        this.age = init ? Math.random() * this.life : 0;
+        this.flicker = Math.random() * 0.3;
+        const cols = ['200,168,78','233,69,96','255,140,50','180,155,90','255,200,80'];
+        this.c = cols[Math.random()*cols.length|0];
+    }
+    update() {
+        this.y += this.vy; this.x += this.vx + Math.sin(this.age*0.018)*0.18;
+        this.age++; if (this.age > this.life || this.y < -10) this.reset(false);
+    }
+    draw() {
+        const f = 1 - this.age/this.life;
+        const fl = 1 - Math.sin(this.age*0.2)*this.flicker;
+        ctx.globalAlpha = this.op * f * fl;
+        ctx.fillStyle = `rgba(${this.c},1)`;
+        ctx.shadowBlur = 10 + this.s*3;
+        ctx.shadowColor = `rgba(${this.c},0.6)`;
+        ctx.beginPath(); ctx.arc(this.x, this.y, this.s*f, 0, Math.PI*2); ctx.fill();
+    }
+}
+for (let i = 0; i < 65; i++) parts.push(new Ember(true));
+function animP() {
+    if (!animating) { requestAnimationFrame(animP); return; }
+    ctx.clearRect(0,0,canvas.width,canvas.height); ctx.shadowBlur=0;
+    parts.forEach(p => { p.update(); p.draw(); }); ctx.globalAlpha=1;
+    requestAnimationFrame(animP);
+}
+animP();
+function toggleParticles(on) { animating=on; if(!on) ctx.clearRect(0,0,canvas.width,canvas.height); }
+
+// â”€â”€â”€ Screens â”€â”€â”€
+function showScreen(id) {
+    AudioEngine.navigate();
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (id === 'leaderboardScreen') renderLeaderboard();
+}
+setTimeout(() => { showScreen('homeScreen'); AudioEngine.ambient(); }, 2000);
+
+// â”€â”€â”€ Categories â”€â”€â”€
+let selectedCategory = 'houses';
+function renderCategories() {
+    const grid = document.getElementById('categoryGrid');
+    grid.innerHTML = '';
+    Object.keys(QUESTIONS).forEach(key => {
+        const cat = QUESTIONS[key];
+        const btn = document.createElement('button');
+        btn.className = 'cat-card';
+        btn.style.setProperty('--cat-color', cat.color);
+        btn.innerHTML = `<svg class="cat-svg" width="36" height="36" style="color:${cat.color}"><use href="${cat.icon}"/></svg>
+            <span class="cat-label">${cat.label}</span><span class="cat-desc">${cat.desc}</span>
+            <span class="cat-count">${cat.questions.length} questions</span>`;
+        btn.onclick = () => { selectedCategory = key; document.getElementById('diffTitle').textContent = cat.label; showScreen('difficultyScreen'); };
+        grid.appendChild(btn);
+    });
+    const all = document.createElement('button');
+    all.className = 'cat-card cat-all';
+    const total = Object.values(QUESTIONS).reduce((s,c) => s+c.questions.length, 0);
+    all.innerHTML = `<svg class="cat-svg" width="36" height="36" style="color:var(--gold)"><use href="#ico-crown"/></svg>
+        <span class="cat-label">All Realms</span><span class="cat-desc">Every question combined</span>
+        <span class="cat-count">${total} questions</span>`;
+    all.onclick = () => { selectedCategory='all'; document.getElementById('diffTitle').textContent='All Realms'; showScreen('difficultyScreen'); };
+    grid.appendChild(all);
+}
+
+// ============================
+// GAME STATE
+// ============================
+let state = {
+    questions: [],
+    index: 0,
+    score: 0,
+    streak: 0,
+    maxStreak: 0,
+    correct: 0,
+    answered: false,
+    timerDuration: 15
+};
+let lastDifficulty = 'medium';
+let timerInt = null;
+const CIRC = 2 * Math.PI * 17;
+
+// ============================
+// UTIL
+// ============================
+function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+// ============================
+// START GAME
+// ============================
+function startGame(diff) {
+    lastDifficulty = diff;
+    AudioEngine.start();
+
+    let pool = [];
+    if (selectedCategory === 'all') {
+        Object.values(QUESTIONS).forEach(c => pool.push(...c.questions));
+    } else {
+        pool = [...QUESTIONS[selectedCategory].questions];
+    }
+
+    const timerMap = { easy: 20, medium: 15, hard: 10, all: 12 };
+    state.timerDuration = timerMap[diff] || 15;
+
+    if (diff !== 'all') {
+        const filtered = pool.filter(q => q.d === diff);
+        pool = filtered.length >= 5 ? filtered : pool;
+    }
+
+    shuffle(pool);
+    state.questions = pool.slice(0, Math.min(pool.length, 15));
+    state.index = 0;
+    state.score = 0;
+    state.streak = 0;
+    state.maxStreak = 0;
+    state.correct = 0;
+    state.answered = false;
+
+    showScreen('quizScreen');
+    loadQuestion();
+}
+
+// ============================
+// LOAD QUESTION
+// ============================
+function loadQuestion() {
+    state.answered = false;
+    const q = state.questions[state.index];
+
+    qCounter.textContent = `${state.index + 1}/${state.questions.length}`;
+    updateHUD();
+    updateProgress();
+
+    // Diff tag
+    diffTag.textContent = q.d;
+    diffTag.className = 'diff-tag ' + q.d;
+
+    // Category tag
+    const catData = selectedCategory !== 'all' ? QUESTIONS[selectedCategory] : null;
+    if (catData) {
+        catTagIcon.innerHTML = `<use href="${catData.icon}"/>`;
+        catTagText.textContent = catData.label;
+        catTag.style.display = '';
+    } else { catTag.style.display = 'none'; }
+
+    // Question sigil
+    if (q.sigil) {
+        qSigil.innerHTML = `<svg width="40" height="40" class="q-sigil-svg"><use href="${q.sigil}"/></svg>`;
+        qSigil.style.display = '';
+    } else { qSigil.style.display = 'none'; }
+
+    qText.textContent = q.q;
+
+    // Build options
+    optsGrid.innerHTML = '';
+    const letters = ['A','B','C','D'];
+    q.o.forEach((opt, i) => {
+        const card = document.createElement('div');
+        card.className = 'opt-card';
+        card.innerHTML = `<span class="opt-letter">${letters[i]}</span><span class="opt-text">${opt}</span>`;
+        card.addEventListener('click', () => pick(i));
+        optsGrid.appendChild(card);
+
+        // Stagger entrance
+        requestAnimationFrame(() => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(10px)';
+            setTimeout(() => {
+                card.style.transition = 'all 0.3s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, i * 80 + 50);
+        });
+    });
+
+    loreBox.classList.add('hidden');
+    nextBtn.classList.add('hidden');
+    startTimer();
+}
+
+// ============================
+// HUD
+// ============================
+function updateHUD() {
+    scoreLive.textContent = state.score;
+
+    if (state.streak >= 3) {
+        streakBadge.classList.add("hot");
+        streakNum.textContent = state.streak;
+        if (state.streak % 3 === 0) AudioEngine.streak();
+    } else {
+        streakBadge.classList.remove("hot");
+        streakNum.textContent = state.streak;
+    }
+}
+
+// ============================
+// LORE
+// ============================
+function showLore(text) {
+    if (!settings.lore) return;
+    loreText.textContent = text;
+    loreBox.classList.remove("hidden");
+}
+
+// ============================
+// PROGRESS
+// ============================
+function updateProgress() {
+    let p = ((state.index) / state.questions.length) * 100;
+    progress.style.width = p + "%";
+}
+
+// ============================
+// TIMER
+// ============================
+function startTimer() {
+    let timeLeft = state.timerDuration;
+    updateTimerDisplay(timeLeft);
+    clearInterval(timerInt);
+
+    timerInt = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay(timeLeft);
+        if (timeLeft <= 3) AudioEngine.tickUrgent();
+        else if (timeLeft <= 5) AudioEngine.tick();
+        if (timeLeft <= 0) { clearInterval(timerInt); timesUp(); }
+    }, 1000);
+}
+
+function updateTimerDisplay(timeLeft) {
+    const dur = state.timerDuration;
+    timerCircle.style.strokeDasharray = CIRC;
+    timerCircle.style.strokeDashoffset = CIRC * (1 - timeLeft / dur);
+    timerNum.textContent = timeLeft;
+    const warn = timeLeft <= 5;
+    timerCircle.classList.toggle('warn', warn);
+    timerNum.classList.toggle('warn', warn);
+    timerRing.classList.toggle('pulse-warn', timeLeft <= 3 && timeLeft > 0);
+
+    // Store for scoring
+    state._timeLeft = timeLeft;
+}
+
+function timesUp() {
+    if (state.answered) return;
+    state.answered = true;
+    state.streak = 0;
+    AudioEngine.timeup();
+
+    const cards = document.querySelectorAll('.opt-card');
+    const correct = state.questions[state.index].a;
+    cards.forEach((c, i) => {
+        c.classList.add('disabled');
+        if (i === correct) c.classList.add('correct');
+    });
+
+    updateHUD();
+    showLore(state.questions[state.index].lore);
+    nextBtn.classList.remove('hidden');
+}
+
+// ============================
+// PICK ANSWER
+// ============================
+function pick(i) {
+    if (state.answered) return;
+    state.answered = true;
+    clearInterval(timerInt);
+    timerRing.classList.remove('pulse-warn');
+
+    const correct = state.questions[state.index].a;
+    const cards = document.querySelectorAll('.opt-card');
+
+    cards.forEach((c, j) => {
+        c.classList.add('disabled');
+        if (j === correct) c.classList.add('correct');
+    });
+
+    if (i === correct) {
+        AudioEngine.correct();
+        const bonus = Math.ceil((state._timeLeft || 0) / state.timerDuration * 5);
+        state.score += 10 + bonus;
+        state.streak++;
+        state.correct++;
+        if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+        if (settings.vibe && navigator.vibrate) navigator.vibrate(50);
+
+        quizBox.classList.add('flash-correct');
+        setTimeout(() => quizBox.classList.remove('flash-correct'), 400);
+    } else {
+        cards[i].classList.add('wrong');
+        AudioEngine.wrong();
+        state.streak = 0;
+        if (settings.vibe && navigator.vibrate) navigator.vibrate([50, 30, 50]);
+
+        quizBox.classList.add('flash-wrong');
+        setTimeout(() => quizBox.classList.remove('flash-wrong'), 400);
+    }
+
+    updateHUD();
+    showLore(state.questions[state.index].lore);
+    nextBtn.classList.remove('hidden');
+}
+
+// ============================
+// NEXT
+// ============================
+nextBtn.onclick = () => {
+    AudioEngine.click();
+    state.index++;
+
+    if (state.index < state.questions.length) {
+        loadQuestion();
+    } else {
+        endGame();
+    }
+};
+
+// ============================
+// END GAME
+// ============================
+function endGame() {
+    clearInterval(timerInt);
+
+    const total = state.questions.length;
+    const accuracy = Math.round((state.correct / total) * 100);
+
+    let sigilRef, title, quote;
+    if (accuracy >= 90) {
+        sigilRef = '#ico-crown'; title = 'True Ruler of Westeros';
+        quote = '"You were born to sit on the Iron Throne."';
+        AudioEngine.fanfare();
+    } else if (accuracy >= 70) {
+        sigilRef = '#ico-sword'; title = 'Lord Commander';
+        quote = '"You know enough to command, but winter tests all."';
+        AudioEngine.fanfare();
+    } else if (accuracy >= 50) {
+        sigilRef = '#ico-shield'; title = 'Sworn Sword';
+        quote = '"A loyal blade, but much still to learn."';
+        AudioEngine.correct();
+    } else {
+        sigilRef = '#ico-scroll'; title = "Maester's Apprentice";
+        quote = '"The Citadel awaits â€” return to your studies."';
+        AudioEngine.defeat();
+    }
+
+    document.getElementById('resSigil').innerHTML = `<svg class="res-sigil-svg" width="72" height="72"><use href="${sigilRef}"/></svg>`;
+    document.getElementById('resTitle').textContent = title;
+    document.getElementById('resQuote').textContent = quote;
+
+    const statsData = [
+        ['Score', state.score, '#ico-flame'],
+        ['Correct', `${state.correct}/${total}`, '#ico-shield'],
+        ['Streak', state.maxStreak, '#ico-flame'],
+        ['Accuracy', `${accuracy}%`, '#ico-crown']
+    ];
+    document.getElementById('resStats').innerHTML = statsData.map(([l, v, ico]) => `
+        <div class="rs">
+            <svg class="rs-ico" width="16" height="16"><use href="${ico}"/></svg>
+            <div class="rs-val">${v}</div>
+            <div class="rs-lbl">${l}</div>
+        </div>
+    `).join('');
+
+    const bar = document.getElementById('resBarFill');
+    bar.className = 'res-bar-fill ' + (accuracy >= 70 ? 'great' : accuracy >= 50 ? 'good' : 'poor');
+    bar.style.width = '0%';
+    setTimeout(() => bar.style.width = accuracy + '%', 300);
+
+    // Update progress to full
+    progress.style.width = '100%';
+
+    saveScore();
+    showScreen('resultsScreen');
+}
+
+// ============================
+// STORAGE
+// ============================
+function saveScore() {
+    const catLabel = selectedCategory === 'all' ? 'All Realms' : QUESTIONS[selectedCategory].label;
+    let data = JSON.parse(localStorage.getItem("ironQuiz") || "[]");
+
+    data.push({
+        score: state.score,
+        correct: state.correct,
+        total: state.questions.length,
+        accuracy: Math.round((state.correct / state.questions.length) * 100),
+        streak: state.maxStreak,
+        category: catLabel,
+        difficulty: lastDifficulty,
+        date: new Date().toLocaleDateString()
+    });
+
+    data.sort((a, b) => b.score - a.score);
+    data = data.slice(0, 10);
+
+    localStorage.setItem("ironQuiz", JSON.stringify(data));
+}
+
+function getScores() {
+    try { return JSON.parse(localStorage.getItem("ironQuiz")) || []; } catch(e) { return []; }
+}
+
+function clearScores() {
+    localStorage.removeItem("ironQuiz");
+    renderLeaderboard();
+}
+
+// ============================
+// LEADERBOARD
+// ============================
+let lbFilter = 'all';
+function renderLeaderboard() {
+    const scores = getScores();
+    const cats = ['all', ...Object.keys(QUESTIONS)];
+    const tabsEl = document.getElementById('lbTabs');
+    tabsEl.innerHTML = ['All', ...Object.values(QUESTIONS).map(c => c.label)].map((l, i) =>
+        `<button class="lb-tab ${cats[i]===lbFilter?'active':''}" onclick="lbFilter='${cats[i]}';renderLeaderboard()">${l}</button>`
+    ).join('');
+
+    const filtered = lbFilter === 'all' ? scores : scores.filter(s => s.category === (QUESTIONS[lbFilter]?.label || lbFilter));
+    const list = document.getElementById('lbList');
+    if (!filtered.length) {
+        list.innerHTML = `<div class="lb-empty"><svg width="40" height="40" style="color:var(--muted);opacity:.3"><use href="#ico-scroll"/></svg><p>No scores yet. Play a quiz!</p></div>`;
+        return;
+    }
+    const medals = ['ðŸ¥‡','ðŸ¥ˆ','ðŸ¥‰'];
+    list.innerHTML = filtered.slice(0, 10).map((s, i) => `
+        <div class="lb-row" style="animation-delay:${i*0.05}s">
+            <span class="lb-rank">${medals[i] || '#'+(i+1)}</span>
+            <div class="lb-info">
+                <span class="lb-score">${s.score} pts</span>
+                <span class="lb-meta">${s.category || 'Classic'} Â· ${s.accuracy || '?'}% Â· ðŸ”¥${s.streak || 0}</span>
+            </div>
+            <span class="lb-date">${s.date}</span>
+        </div>
+    `).join('');
+}
+
+// ============================
+// INIT
+// ============================
+loadSettings();
+renderCategories();
+
+</script>
+    <script>
+    // Register Service Worker for PWA
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js')
+            .then(reg => console.log('SW registered:', reg.scope))
+            .catch(err => console.log('SW error:', err));
+    }
+    </script>
+</body>
+</html>
